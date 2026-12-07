@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pelican Coastal Cruiser 3D — 鹈鹕骑行海岸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-DqioD2k6.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C2_TzLoy.css">
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top Left Title & Live Telemetry -->
+  <header class="hud-brand">
+    <div class="brand-badge">
+      <span class="pulse-dot"></span>
+      <span>INTERACTIVE 3D WEBGL</span>
+    </div>
+    <h1>PELICAN CRUISER</h1>
+    <p class="subtitle">海岸鹈鹕骑行 · 实时逆向运动学 &amp; GLSL 海浪着色器</p>
+  </header>
+
+  <!-- Top Right Score & Quick Stats -->
+  <div class="hud-stats">
+    <div class="stat-pill">
+      <span class="stat-icon">🐟</span>
+      <div class="stat-text">
+        <span class="stat-label">FISH CAUGHT</span>
+        <span class="stat-val" id="stat-fish">0</span>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-icon">⚡</span>
+      <div class="stat-text">
+        <span class="stat-label">SPEED</span>
+        <span class="stat-val"><span id="stat-speed">18</span> <small>km/h</small></span>
+      </div>
+    </div>
+    <button class="icon-btn" id="btn-audio" title="开启/关闭程序化音效 (Web Audio)">
+      <span id="audio-icon">🔇</span>
+    </button>
+    <button class="icon-btn" id="btn-panel-toggle" title="展开/收起控制面板">
+      <span>⚙️</span>
+    </button>
+  </div>
+
+  <!-- Toast notification for fish catch / actions -->
+  <div id="toast-feed" class="toast-feed"></div>
+
+  <!-- Collapsible Studio Control Panel -->
+  <aside class="studio-panel" id="studio-panel">
+    <div class="panel-header">
+      <span>🎛️ 场景控制台</span>
+      <button class="panel-close" id="btn-panel-close">✕</button>
+    </div>
+
+    <div class="control-group">
+      <label class="group-label">镜头视角 CAMERA</label>
+      <div class="chip-grid" id="camera-chips">
+        <button class="chip active" data-cam="orbit">自由环绕</button>
+        <button class="chip" data-cam="follow">动态追随</button>
+        <button class="chip" data-cam="side">海边侧拍</button>
+        <button class="chip" data-cam="low">脚踏特写</button>
+        <button class="chip" data-cam="pov">第一视角</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label class="group-label">天色时刻 TIME OF DAY <span class="mono" id="val-time">17:40</span></label>
+      <input type="range" id="slider-time" min="5" max="23" step="0.05" value="17.65" />
+      <div class="chip-row">
+        <button class="chip sm" data-time="6.5">🌅 破晓</button>
+        <button class="chip sm" data-time="12.5">☀️ 热带正午</button>
+        <button class="chip sm active" data-time="17.65">🌇 黄金落日</button>
+        <button class="chip sm" data-time="21.5">🌌 星夜霓虹</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label class="group-label">骑行速度 SPEED <span class="mono" id="val-speed">1.0x</span></label>
+      <input type="range" id="slider-speed" min="0.2" max="2.5" step="0.05" value="1.0" />
+    </div>
+
+    <div class="control-group">
+      <label class="group-label">海风强度 WIND <span class="mono" id="val-wind">1.0x</span></label>
+      <input type="range" id="slider-wind" min="0.1" max="2.5" step="0.05" value="1.0" />
+    </div>
+
+    <div class="control-group toggle-row">
+      <label class="group-label" style="margin:0;">自动巡航 AUTO CRUISE</label>
+      <label class="switch">
+        <input type="checkbox" id="toggle-auto" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="control-group">
+      <label class="group-label">互动动作 ACTIONS</label>
+      <div class="action-grid">
+        <button class="action-btn" id="act-hop">🪽 展翅跃起 <kbd>Space</kbd></button>
+        <button class="action-btn boost" id="act-boost">🔥 极速冲刺 <kbd>Shift</kbd></button>
+        <button class="action-btn" id="act-bell">🔔 叮当车铃 <kbd>B</kbd></button>
+        <button class="action-btn" id="act-honk">📣 鹈鹕大叫 <kbd>H</kbd></button>
+        <button class="action-btn wide" id="act-fish">🐟 抛出一群飞鱼 <kbd>F</kbd></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom Action Bar & Controls Hint -->
+  <footer class="hud-bottom">
+    <div class="quick-actions">
+      <button class="pill-btn" id="q-hop">🪽 跃起</button>
+      <button class="pill-btn accent" id="q-boost">🔥 冲刺</button>
+      <button class="pill-btn" id="q-bell">🔔 车铃</button>
+      <button class="pill-btn" id="q-honk">📣 叫声</button>
+      <button class="pill-btn" id="q-fish">🐟 抛鱼</button>
+    </div>
+    <div class="controls-hint">
+      <span><kbd>A</kbd><kbd>D</kbd> 转向</span>
+      <span><kbd>W</kbd><kbd>S</kbd> 加减速</span>
+      <span><kbd>Space</kbd> 展翅跳</span>
+      <span><kbd>Shift</kbd> 涡轮冲刺</span>
+      <span>鼠标拖拽环绕视角</span>
+    </div>
+  </footer>
+
+  <!-- Loading Overlay -->
+  <div id="loader" class="loader">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <div class="loader-title">PELICAN CRUISER 3D</div>
+      <div class="loader-sub">正在生成海岸海浪着色器与鹈鹕骨骼...</div>
+    </div>
+  </div>
+
+</body>
+</html>
