@@ -273,6 +273,10 @@ const _pedalLWorld = new THREE.Vector3();
 const _pedalRWorld = new THREE.Vector3();
 const _pedalLLocal = new THREE.Vector3();
 const _pedalRLocal = new THREE.Vector3();
+const _gripLWorld = new THREE.Vector3();
+const _gripRWorld = new THREE.Vector3();
+const _gripLLocal = new THREE.Vector3();
+const _gripRLocal = new THREE.Vector3();
 const _lookLocal = new THREE.Vector3();
 const _camGoal = new THREE.Vector3();
 const _camLook = new THREE.Vector3();
@@ -330,15 +334,15 @@ function animate() {
   const targetPitch = isAirborne ? -0.14 : isBoosting ? -0.05 : 0;
   riderRig.rotation.x = THREE.MathUtils.lerp(riderRig.rotation.x, targetPitch, dt * 8);
 
-  // Wheel & Crank kinematics (wheel radius = 0.42m)
-  const dWheel = (state.forwardSpeed * dt) / 0.42;
+  // Wheel & Crank kinematics (wheel radius = 0.40m)
+  const dWheel = (state.forwardSpeed * dt) / 0.40;
   state.wheelAngle += dWheel;
   state.crankAngle += dWheel * 0.56;
 
   // Update Bicycle
   bike.update(dt, elapsed, state.wheelAngle, state.crankAngle, state.steerAngle);
 
-  // Update matrix world so pedal anchors give exact 3D positions for 2-bone IK
+  // Update matrix world so pedal & handlebar grip anchors give exact 3D positions for 2-bone IK
   riderRig.updateMatrixWorld(true);
   bike.leftPedalAnchor.getWorldPosition(_pedalLWorld);
   bike.rightPedalAnchor.getWorldPosition(_pedalRWorld);
@@ -346,6 +350,13 @@ function animate() {
   _pedalRLocal.copy(_pedalRWorld);
   riderRig.worldToLocal(_pedalLLocal);
   riderRig.worldToLocal(_pedalRLocal);
+
+  bike.leftGripAnchor.getWorldPosition(_gripLWorld);
+  bike.rightGripAnchor.getWorldPosition(_gripRWorld);
+  _gripLLocal.copy(_gripLWorld);
+  _gripRLocal.copy(_gripRWorld);
+  riderRig.worldToLocal(_gripLLocal);
+  riderRig.worldToLocal(_gripRLocal);
 
   // Update Coastal World & Flying Fish
   const nearestFishWorld = world.update(
@@ -382,6 +393,8 @@ function animate() {
     isBoosting,
     leftPedalLocal: _pedalLLocal,
     rightPedalLocal: _pedalRLocal,
+    leftGripLocal: _gripLLocal,
+    rightGripLocal: _gripRLocal,
     lookTargetLocal,
   });
 
